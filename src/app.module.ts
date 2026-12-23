@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import { EventsModule } from './events/events.module.js';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { MongooseModule } from '@nestjs/mongoose';
         uri: configService.get<string>('MONGODBURI'),
       }),
     }),
+    EventsModule
   ],
 })
 export class AppModule {}
