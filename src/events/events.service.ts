@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
@@ -22,11 +22,30 @@ export class EventsService {
         return newEvent.save();
     }
     async update(id: string, data: UpdateEventDto) {
-        return this.eventModel.findByIdAndUpdate(
+        const event = this.eventModel.findByIdAndUpdate(
             id,
             data,
             { new: true }
         )
+
+        if (!event) {
+            throw new NotFoundException('Event not found')
+        }
+        return {
+            message: 'Event updated successfully', event
+        }
+
+    }
+
+    async delete(id: string) {
+        const event = this.eventModel.findByIdAndDelete(id)
+
+        if (!event) {
+            throw new NotFoundException('Event not found')
+        }
+        return {
+            message: 'Event deleted successfully'
+        }
     }
 }
 
