@@ -1,6 +1,5 @@
-import { Controller, Post, Body, Get, Param } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, Delete } from '@nestjs/common';
 import { EventsService } from './events.service.js';
-import { Event } from './schemas/event.schema.js';
 import { CreateEventDto } from './dto/create-event.dto.js';
 import { UpdateEventDto } from './dto/update-event.dto.js';
 
@@ -22,5 +21,10 @@ export class EventsController {
     @Post(':id')
     update(@Param('id') id: string, @Body() data: UpdateEventDto) {
         return this.eventsService.update(id, data)
+    }
+
+    @Delete(':id')
+    delete(@Param('id') id:string){
+        return this.eventsService.delete(id)
     }
 }
