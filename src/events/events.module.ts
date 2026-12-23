@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Event, EventSchema } from './schemas/event.schema.js';
+import { EventsController } from './events.controller.js';
+import { EventsService } from './events.service.js';
 
 @Module({
   imports: [
@@ -11,5 +13,7 @@ import { Event, EventSchema } from './schemas/event.schema.js';
       },
     ]),
   ],
+  controllers:[EventsController],
+  providers: [EventsService]
 })
 export class EventsModule {}
