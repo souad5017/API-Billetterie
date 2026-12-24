@@ -4,6 +4,7 @@ import { Model } from 'mongoose';
 
 import { Event, EventDocument } from './schemas/event.schema.js';
 import { UpdateEventDto } from './dto/update-event.dto.js';
+import { CreateEventDto } from './dto/create-event.dto.js';
 
 @Injectable()
 export class EventsService {
@@ -16,13 +17,24 @@ export class EventsService {
         return await this.eventModel.find()
     }
 
-    async create(eventData: Partial<Event>): Promise<EventDocument> {
+    async getById(id: string) {
+        const event = await this.eventModel.findById(id)
+
+        if (!event) {
+            throw new NotFoundException('Event not found')
+        }
+        return {
+            event
+        }
+    }
+
+    async create(eventData: CreateEventDto): Promise<EventDocument> {
         const newEvent = new this.eventModel(eventData);
 
         return newEvent.save();
     }
     async update(id: string, data: UpdateEventDto) {
-        const event = this.eventModel.findByIdAndUpdate(
+        const event = await this.eventModel.findByIdAndUpdate(
             id,
             data,
             { new: true }
@@ -38,7 +50,7 @@ export class EventsService {
     }
 
     async delete(id: string) {
-        const event = this.eventModel.findByIdAndDelete(id)
+        const event = await this.eventModel.findByIdAndDelete(id)
 
         if (!event) {
             throw new NotFoundException('Event not found')
