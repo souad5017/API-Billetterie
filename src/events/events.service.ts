@@ -5,6 +5,7 @@ import { Model } from 'mongoose';
 import { Event, EventDocument } from './schemas/event.schema.js';
 import { UpdateEventDto } from './dto/update-event.dto.js';
 import { CreateEventDto } from './dto/create-event.dto.js';
+import { FindEventsDto } from './dto/find-events.dto.js';
 
 @Injectable()
 export class EventsService {
@@ -13,8 +14,53 @@ export class EventsService {
         private readonly eventModel: Model<EventDocument>,
     ) { }
 
-    async findAll() {
-        return await this.eventModel.find()
+    async findAll(filter: FindEventsDto) {
+        const page = filter.page || 1;
+        const limit = filter.limit || 10;
+
+        const skip = (page - 1) * limit;
+
+        let filterQuery: any = {};
+
+        if (filter.search) {
+            filterQuery["title"] = {
+                $regex: filter.search,
+                $options: 'i'
+            };
+        }
+
+        if (filter.category) {
+            filterQuery["categories.name"] = filter.category;
+        }
+
+        if (filter.startDate || filter.endDate) {
+            filterQuery.date = {};
+
+            if (filter.startDate) {
+                filterQuery.date.$gte = new Date(filter.startDate);
+            }
+
+            if (filter.endDate) {
+                filterQuery.date.$lte = new Date(filter.endDate);
+            }
+        }
+
+        const events = await this.eventModel
+            .find(filterQuery)
+            .skip(skip)
+            .limit(limit);
+
+        const eventsCount = await this.eventModel.countDocuments(filterQuery);
+
+        return {
+            data: events,
+            meta: {
+                totalPages: Math.ceil(eventsCount / limit),
+                currentPage: page,
+                perPage: limit,
+                totalItems: eventsCount
+            }
+        };
     }
 
     async getById(id: string) {
@@ -28,7 +74,7 @@ export class EventsService {
         }
     }
 
-    async create(eventData: CreateEventDto): Promise<EventDocument> {
+    async create(eventData: CreateEventDto){
         const newEvent = new this.eventModel(eventData);
 
         return newEvent.save();
