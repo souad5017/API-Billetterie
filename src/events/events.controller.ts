@@ -1,7 +1,8 @@
-import { Controller, Post, Body, Get, Param, Delete } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, Delete, Query } from '@nestjs/common';
 import { EventsService } from './events.service.js';
 import { CreateEventDto } from './dto/create-event.dto.js';
 import { UpdateEventDto } from './dto/update-event.dto.js';
+import { FindEventsDto } from './dto/find-events.dto.js';
 
 @Controller('events')
 export class EventsController {
@@ -9,8 +10,8 @@ export class EventsController {
         private readonly eventsService: EventsService,
     ) { }
     @Get()
-    Get() {
-        return this.eventsService.findAll()
+    Get(@Query() filter: FindEventsDto) {
+        return this.eventsService.findAll(filter)
     }
     @Get(':id')
     getById(@Param('id') id: string) {
