@@ -12,6 +12,10 @@ export class EventsController {
     Get() {
         return this.eventsService.findAll()
     }
+    @Get(':id')
+    getById(@Param('id') id: string) {
+        return this.eventsService.getById(id)
+    }
 
     @Post()
     create(@Body() eventData: CreateEventDto) {
@@ -24,7 +28,7 @@ export class EventsController {
     }
 
     @Delete(':id')
-    delete(@Param('id') id:string){
+    delete(@Param('id') id: string) {
         return this.eventsService.delete(id)
     }
 }
