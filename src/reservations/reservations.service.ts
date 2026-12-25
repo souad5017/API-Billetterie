@@ -8,44 +8,58 @@ import { Event, EventDocument } from '../events/schemas/event.schema.js';
 @Injectable()
 export class ReservationsService {
 
-    constructor( 
-        @InjectModel(Reservation.name) 
-        private readonly reservationModel : Model<ReservationDocument>,
+    constructor(
+        @InjectModel(Reservation.name)
+        private readonly reservationModel: Model<ReservationDocument>,
         @InjectModel(Event.name)
         private readonly eventModel: Model<EventDocument>
-    ){}
+    ) { }
 
-    async creat(data: CreateReservationDto){
+    async creat(data: CreateReservationDto) {
         const eventId = data.event
         const event = await this.eventModel.findById(eventId)
 
-        if(!event){
+        if (!event) {
             throw new NotFoundException('Event not found!')
         }
 
-        const eventCategory = event.categories.find(e=> e.name === data.category)
+        const eventCategory = event.categories.find(e => e.name === data.category)
 
-        if(!eventCategory){
+        if (!eventCategory) {
             throw new BadRequestException('Category not found')
         }
-        if(eventCategory.capacity < data.quantity){
+        if (eventCategory.capacity < data.quantity) {
             throw new BadRequestException('Insufficient stock')
         }
         eventCategory.capacity -= data.quantity
         await event.save()
 
-        
+
         const totalPrice = data.quantity * eventCategory.price
 
         const reservation = await this.reservationModel.create({
-            event:event._id,
-            category:data.category,
-            quantity:data.quantity,
+            event: event._id,
+            category: data.category,
+            quantity: data.quantity,
             totalPrice: totalPrice,
             status: 'confirmed'
 
         })
 
-        return {reservation , event }
+        return { reservation, event }
+    }
+    async getById(id: string) {
+        const reservation = await this.reservationModel.findById(id).populate('event', 'title description date location');
+        if (!reservation) {
+            throw new NotFoundException('Reservation not found !')
+        }
+        if (!reservation.event) {
+            throw new NotFoundException('Event not found')
+        }
+
+        return {
+            reservation
+        }
+
     }
 }
