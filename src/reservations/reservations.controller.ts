@@ -6,6 +6,11 @@ import { CreateReservationDto } from './dto/create-reservation.dto.js';
 export class ReservationsController {
     constructor(private readonly reservationsService: ReservationsService) { }
 
+    @Get()
+    getAll(){
+        return this.reservationsService.getAll()
+    }
+
     @Post()
     creat(@Body() data: CreateReservationDto){
         return this.reservationsService.creat(data)

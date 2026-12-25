@@ -14,6 +14,9 @@ export class ReservationsService {
         @InjectModel(Event.name)
         private readonly eventModel: Model<EventDocument>
     ) { }
+    async getAll(){
+        return this.reservationModel.find().populate('event' ,'title description date location' )
+    }
 
     async creat(data: CreateReservationDto) {
         const eventId = data.event
