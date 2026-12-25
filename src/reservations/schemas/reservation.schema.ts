@@ -1,7 +1,7 @@
 
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { HydratedDocument, Types } from "mongoose";
-import { Event } from "./event.schema.js";
+import { Event } from "../../events/schemas/event.schema.js";
 
 export type ReservationDocument = HydratedDocument<Reservation>;
 
