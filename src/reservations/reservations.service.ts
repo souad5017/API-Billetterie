@@ -4,6 +4,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Reservation, ReservationDocument } from './schemas/reservation.schema.js';
 import { Model } from 'mongoose';
 import { Event, EventDocument } from '../events/schemas/event.schema.js';
+import { FindReservationsDto } from './dto/find-reservation.dto.js';
 
 @Injectable()
 export class ReservationsService {
@@ -14,8 +15,13 @@ export class ReservationsService {
         @InjectModel(Event.name)
         private readonly eventModel: Model<EventDocument>
     ) { }
-    async getAll(){
-        return this.reservationModel.find().populate('event' ,'title description date location' )
+    async getAll(filter: FindReservationsDto) {
+        const filterQuery: any = {};
+
+        if (filter.status) {
+            filterQuery.status = filter.status;
+        }
+        return this.reservationModel.find(filterQuery).populate('event', 'title description date location')
     }
 
     async creat(data: CreateReservationDto) {
