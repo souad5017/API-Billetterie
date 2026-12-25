@@ -1,0 +1,51 @@
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { CreateReservationDto } from './dto/create-reservation.dto.js';
+import { InjectModel } from '@nestjs/mongoose';
+import { Reservation, ReservationDocument } from './schemas/reservation.schema.js';
+import { Model } from 'mongoose';
+import { Event, EventDocument } from '../events/schemas/event.schema.js';
+
+@Injectable()
+export class ReservationsService {
+
+    constructor( 
+        @InjectModel(Reservation.name) 
+        private readonly reservationModel : Model<ReservationDocument>,
+        @InjectModel(Event.name)
+        private readonly eventModel: Model<EventDocument>
+    ){}
+
+    async creat(data: CreateReservationDto){
+        const eventId = data.event
+        const event = await this.eventModel.findById(eventId)
+
+        if(!event){
+            throw new NotFoundException('Event not found!')
+        }
+
+        const eventCategory = event.categories.find(e=> e.name === data.category)
+
+        if(!eventCategory){
+            throw new BadRequestException('Category not found')
+        }
+        if(eventCategory.capacity < data.quantity){
+            throw new BadRequestException('Insufficient stock')
+        }
+        eventCategory.capacity -= data.quantity
+        await event.save()
+
+        
+        const totalPrice = data.quantity * eventCategory.price
+
+        const reservation = await this.reservationModel.create({
+            event:event._id,
+            category:data.category,
+            quantity:data.quantity,
+            totalPrice: totalPrice,
+            status: 'confirmed'
+
+        })
+
+        return {reservation , event }
+    }
+}
