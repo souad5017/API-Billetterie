@@ -14,6 +14,9 @@ export class ReservationsService {
         @InjectModel(Event.name)
         private readonly eventModel: Model<EventDocument>
     ) { }
+    async getAll(){
+        return this.reservationModel.find().populate('event' ,'title description date location' )
+    }
 
     async creat(data: CreateReservationDto) {
         const eventId = data.event
@@ -61,5 +64,32 @@ export class ReservationsService {
             reservation
         }
 
+    }
+    async cancelReservation(id: string) {
+        const reservation = await this.reservationModel.findById(id)
+        if (!reservation) {
+            throw new NotFoundException('Reservation not found !')
+        }
+        const event = await this.eventModel.findById(reservation.event)
+        if (!event) {
+            throw new NotFoundException('Event not found')
+        }
+        if (reservation.status === "cancelled") {
+            throw new BadRequestException('reservation alredy cancelled')
+        }
+
+        reservation.status = "cancelled"
+        const category = event.categories.find(e => e.name === reservation.category)
+
+        if (!category) {
+            throw new NotFoundException('category not found ')
+        }
+        category.capacity += reservation.quantity
+
+        await event.save()
+        await reservation.save()
+        return {
+            message: "reservation cancelled successfully"
+        }
     }
 }
