@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { ReservationsService } from './reservations.service.js';
 import { CreateReservationDto } from './dto/create-reservation.dto.js';
 
@@ -9,5 +9,10 @@ export class ReservationsController {
     @Post()
     creat(@Body() data: CreateReservationDto){
         return this.reservationsService.creat(data)
+    }
+
+    @Get(':id')
+    getById(@Param('id') id:string){
+        return this.reservationsService.getById(id)
     }
 }
