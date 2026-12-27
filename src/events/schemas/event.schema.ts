@@ -15,8 +15,6 @@ export class TicketCategory {
   @Prop({ required: true, min: 1 })
   capacity!: number;
 
-  @Prop({ required: true, min: 0 })
-  availableSeats!: number;
 }
 
 export const TicketCategorySchema =

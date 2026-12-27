@@ -1,132 +1,156 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Billetterie API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API REST de gestion d'événements et de réservations développée avec **NestJS**, **TypeScript**, **MongoDB** et **Mongoose**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## 1. Présentation
 
-## Description
+Ce projet consiste à développer une API REST permettant de :
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- Gérer les événements.
+- Gérer les catégories de billets et leurs capacités.
+- Créer et consulter les réservations.
+- Annuler une réservation et restituer les places disponibles.
+- Vérifier la disponibilité des billets avant chaque réservation.
 
-## Project setup
+## 2. Technologies utilisées
 
-```bash
-$ npm install
-```
+- **Backend :** NestJS, TypeScript, Node.js
+- **Base de données :** MongoDB
+- **ODM :** Mongoose
+- **Validation :** class-validator, class-transformer
+- **Tests :** Jest, Supertest
+- **Conteneurisation :** Docker Compose
+- **Gestion de configuration :** @nestjs/config
 
-## Compile and run the project
+## 3. Installation
+
+Cloner le projet :
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+git clone <URL_DU_REPOSITORY>
+cd billetterie-api
 ```
 
-## Run tests
+Installer les dépendances :
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install
 ```
 
-## Deployment
+## 4. Configuration
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Créer un fichier `.env` à partir de `.env.example` :
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+cp .env.example .env
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Configurer les variables d'environnement :
 
-## Observability
+```env
+PORT=3000
+MONGODBURI=mongodb://localhost:27017/billetterie
+NODEENV=development
+```
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+Adapter l'URI MongoDB selon votre configuration Docker.
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+## 5. Lancement de MongoDB
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+Démarrer MongoDB avec Docker Compose :
 
 ```bash
-$ npx @nestjs/observe link
+docker compose up -d
 ```
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+## 6. Lancement de l'application
 
-Or do it by hand:
+Mode développement :
 
 ```bash
-$ npm install @nestjs/observe
+npm run start:dev
 ```
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
+Compilation :
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+```bash
+npm run build
+```
 
-## Resources
+## 7. Initialisation de la base de données
 
-Check out a few resources that may come in handy when working with NestJS:
+Exécuter le script de seed :
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```bash
+npm run seed
+```
 
-## Support
+Le seed permet d'insérer des données de démonstration sans créer de doublons lors des exécutions répétées.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## 8. Fonctionnalités et endpoints
 
-## Stay in touch
+### Événements
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+| Méthode | Endpoint | Description |
+|---|---|---|
+| POST | `/events` | Créer un événement |
+| GET | `/events` | Récupérer les événements |
+| GET | `/events/:id` | Consulter un événement |
+| PATCH | `/events/:id` | Modifier un événement |
+| DELETE | `/events/:id` | Supprimer un événement |
 
-## License
+La liste des événements prend en charge les filtres, la recherche et la pagination.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Réservations
+
+| Méthode | Endpoint | Description |
+|---|---|---|
+| POST | `/reservations` | Créer une réservation |
+| GET | `/reservations` | Lister les réservations |
+| GET | `/reservations/:id` | Consulter une réservation |
+| PATCH | `/reservations/:id/cancel` | Annuler une réservation |
+
+*Vérifier les routes exactes dans les contrôleurs avant publication.*
+
+## 9. Règles métier
+
+- Vérifier l'existence de l'événement avant une réservation.
+- Vérifier l'existence de la catégorie de billets.
+- Vérifier la disponibilité du stock.
+- Décrémenter le stock après une réservation valide.
+- Restituer les places après une annulation.
+- Empêcher la double annulation d'une réservation.
+
+## 10. Validation et gestion des requêtes
+
+- Validation globale des DTO avec `ValidationPipe`.
+- Utilisation d'un pipe personnalisé pour valider les identifiants MongoDB.
+- Utilisation d'un Logging Interceptor pour enregistrer la méthode HTTP, la route, le statut et la durée de traitement.
+
+## 11. Tests
+
+Exécuter les tests :
+
+```bash
+npm test
+```
+
+Exécuter les tests en mode watch :
+
+```bash
+npm run test:watch
+```
+
+Exécuter les tests avec couverture :
+
+```bash
+npm run test:cov
+```
+
+## 12. Documentation
+
+Les diagrammes d'architecture, de modélisation MongoDB et les schémas Mongoose sont disponibles dans le dossier `docs/` (à compléter).
+
+## 13. Auteur
+
+Projet réalisé dans le cadre d'un exercice de développement Backend avec NestJS.
