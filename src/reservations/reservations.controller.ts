@@ -2,6 +2,7 @@ import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common
 import { ReservationsService } from './reservations.service.js';
 import { CreateReservationDto } from './dto/create-reservation.dto.js';
 import { FindReservationsDto } from './dto/find-reservation.dto.js';
+import { ParseObjectIdPipe } from '../common/pipes/parse-object-id/parse-object-id.pipe.js';
 
 @Controller('reservations')
 export class ReservationsController {
@@ -18,7 +19,7 @@ export class ReservationsController {
     }
 
     @Get(':id')
-    getById(@Param('id') id:string){
+    getById(@Param('id' , ParseObjectIdPipe) id:string){
         return this.reservationsService.getById(id)
     }
 

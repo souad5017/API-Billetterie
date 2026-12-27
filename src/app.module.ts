@@ -3,6 +3,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { EventsModule } from './events/events.module.js';
 import { ReservationsModule } from './reservations/reservations.module.js';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { LoggingInterceptor } from './common/interceptors/logging/logging.interceptor.js';
 
 @Module({
   imports: [
@@ -20,5 +22,11 @@ import { ReservationsModule } from './reservations/reservations.module.js';
     EventsModule,
     ReservationsModule
   ],
+  providers: [
+    {
+      provide:APP_INTERCEPTOR,
+      useClass: LoggingInterceptor
+    }
+  ]
 })
 export class AppModule {}
