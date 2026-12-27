@@ -19,9 +19,4 @@ export class CreateTicketCategoryDto {
     @Min(1)
     capacity: number
 
-    @IsNotEmpty()
-    @IsNumber()
-    @IsPositive()
-    @IsInt()
-    availableSeats: number
 }

@@ -22,10 +22,4 @@ export class UpdateTicketCategoryDto {
     @Min(1)
     capacity?: number
 
-    @IsOptional()
-    @IsNotEmpty()
-    @IsNumber()
-    @IsPositive()
-    @IsInt()
-    availableSeats?: number
 }
