@@ -1,4 +1,14 @@
-import { Controller } from '@nestjs/common';
+import { Body, Controller, Post } from '@nestjs/common';
+import { RegisterDto } from './dto/register.dto.js';
+import { AuthService } from './auth.service.js';
 
 @Controller('auth')
-export class AuthController {}
+export class AuthController {
+    constructor(
+        private readonly authService : AuthService
+    ){}
+    @Post('register')
+    register(@Body() userData: RegisterDto){
+        return this.authService.register(userData)
+    }
+}
