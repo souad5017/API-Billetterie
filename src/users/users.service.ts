@@ -17,4 +17,7 @@ export class UsersService {
     async findByEmail(email:string){
         return this.userModel.findOne({email:email})
     }
+    async getUser(email:string){
+        return this.userModel.findOne({email: email}).select('+password')
+    }
 }
