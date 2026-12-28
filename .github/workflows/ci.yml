@@ -40,7 +40,7 @@ jobs:
           id: meta
           uses: docker/metadata-action@v5
           with:
-            images: lhandouz/eventra
+            images:  ${{ secrets.DOCKERHUB_IMAGE }}
             tags: |
               type=raw,value=latest
               type=sha,format=long
