@@ -5,6 +5,7 @@ import { EventsModule } from './events/events.module.js';
 import { ReservationsModule } from './reservations/reservations.module.js';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { LoggingInterceptor } from './common/interceptors/logging/logging.interceptor.js';
+import { UsersModule } from './users/users.module.js';
 
 @Module({
   imports: [
@@ -20,7 +21,8 @@ import { LoggingInterceptor } from './common/interceptors/logging/logging.interc
       }),
     }),
     EventsModule,
-    ReservationsModule
+    ReservationsModule,
+    UsersModule
   ],
   providers: [
     {
