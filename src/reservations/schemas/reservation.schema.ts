@@ -2,11 +2,18 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { HydratedDocument, Types } from "mongoose";
 import { Event } from "../../events/schemas/event.schema.js";
+import { User } from "../../users/schemas/user.schema.js";
 
 export type ReservationDocument = HydratedDocument<Reservation>;
 
 @Schema({ timestamps: true })
 export class Reservation {
+
+    @Prop({
+        required: true,
+        type: Types.ObjectId, ref: User.name
+    })
+    user!: Types.ObjectId
 
     @Prop({
         type: Types.ObjectId, ref: Event.name,
