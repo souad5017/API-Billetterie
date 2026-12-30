@@ -1,9 +1,10 @@
-import { Controller, Post, Body, Get, Param, Delete, Query } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, Delete, Query, UseGuards } from '@nestjs/common';
 import { EventsService } from './events.service.js';
 import { CreateEventDto } from './dto/create-event.dto.js';
 import { UpdateEventDto } from './dto/update-event.dto.js';
 import { FindEventsDto } from './dto/find-events.dto.js';
 import { ParseObjectIdPipe } from '../common/pipes/parse-object-id/parse-object-id.pipe.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 
 @Controller('events')
 export class EventsController {
@@ -19,6 +20,7 @@ export class EventsController {
         return this.eventsService.getById(id)
     }
 
+    @UseGuards(JwtAuthGuard)
     @Post()
     create(@Body() eventData: CreateEventDto) {
         return this.eventsService.create(eventData);

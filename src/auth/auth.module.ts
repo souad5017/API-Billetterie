@@ -4,6 +4,8 @@ import { AuthService } from './auth.service.js';
 import { UsersModule } from '../users/users.module.js';
 import { JwtModule } from '@nestjs/jwt';
 import 'dotenv/config';
+import { JwtStrategy } from './strategies/jwt.strategy.js';
+import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 @Module({
   imports:[UsersModule, 
     JwtModule.register({
@@ -14,6 +16,6 @@ import 'dotenv/config';
     })
   ],
   controllers: [AuthController],
-  providers: [AuthService]
+  providers: [AuthService , JwtStrategy , JwtAuthGuard]
 })
 export class AuthModule {}
