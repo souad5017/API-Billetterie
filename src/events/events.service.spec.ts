@@ -1,21 +1,18 @@
 
-import { Test, TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/mongoose';
 import { NotFoundException } from '@nestjs/common';
+
 import { EventsService } from './events.service.js';
 import { Event } from './schemas/event.schema.js';
 
 describe('EventsService', () => {
   let service: EventsService;
 
-  const mockEventModel = {
-    create: jest.fn(),
-    find: jest.fn(),
-    findById: jest.fn(),
-  };
+  const mockEventModel: any = jest.fn();
 
   beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
+    const module = await Test.createTestingModule({
       providers: [
         EventsService,
         {
@@ -26,59 +23,56 @@ describe('EventsService', () => {
     }).compile();
 
     service = module.get<EventsService>(EventsService);
+
     jest.clearAllMocks();
   });
 
-  describe('create', () => {
-    it('should create an event', async () => {
-      const eventData = {
-        title: 'Tech Conference',
-        description: 'Technology event',
-        date: new Date('2027-03-15'),
-        location: 'Casablanca',
-        categories: [
-          { name: 'VIP', price: 500, capacity: 100 },
-        ],
-      };
+  // 1. Create Event
+  it('should create an event', async () => {
+    const eventData = {
+      title: 'Concert',
+      date: new Date('2027-03-15'),
+      location: 'Casablanca',
+      categories: [],
+    };
 
-      mockEventModel.create.mockResolvedValue(eventData);
+    const save = jest.fn().mockResolvedValue(eventData);
 
-      const result = await service.create(eventData);
+    mockEventModel.mockImplementation(() => ({
+      save,
+    }));
 
-      expect(result).toEqual(eventData);
-      expect(mockEventModel.create).toHaveBeenCalledWith(eventData);
-    });
+    const result = await service.create(eventData as any);
+
+    expect(result).toEqual(eventData);
+    expect(save).toHaveBeenCalled();
   });
 
-  describe('findAll', () => {
-    it('should return filtered events', async () => {
-      const events = [
-        { title: 'Tech Conference', location: 'Casablanca' },
-      ];
+  // 2. Find Events
+  it('should return events', async () => {
+    const events = [{ title: 'Concert' }];
 
-      const mockQuery = {
-        sort: jest.fn().mockReturnThis(),
-        skip: jest.fn().mockReturnThis(),
-        limit: jest.fn().mockResolvedValue(events),
-      };
-
-      mockEventModel.find.mockReturnValue(mockQuery);
-
-      // Adapt this call to your actual findAll DTO
-      const result = await service.findAll({ page: 1, limit: 10 });
-
-      expect(result).toBeDefined();
-      expect(mockEventModel.find).toHaveBeenCalled();
+    mockEventModel.find = jest.fn().mockReturnValue({
+      skip: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockResolvedValue(events),
     });
+
+    mockEventModel.countDocuments = jest.fn().mockResolvedValue(1);
+
+    const result = await service.findAll({
+      page: 1,
+      limit: 10,
+    });
+
+    expect(result.data).toEqual(events);
   });
 
-  describe('findOne', () => {
-    it('should throw NotFoundException when event does not exist', async () => {
-      mockEventModel.findById.mockResolvedValue(null);
+  // 3. Event Not Found
+  it('should throw NotFoundException', async () => {
+    mockEventModel.findById = jest.fn().mockResolvedValue(null);
 
-      await expect(
-        service.getById('507f1f77bcf86cd799439011'),
-      ).rejects.toThrow(NotFoundException);
-    });
+    await expect(
+      service.getById('507f1f77bcf86cd799439011'),
+    ).rejects.toThrow(NotFoundException);
   });
 });
