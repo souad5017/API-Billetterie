@@ -9,6 +9,11 @@ async function bootstrap() {
       transform: true, whitelist: true, forbidNonWhitelisted: true
     })
   )
+  const corsOrigins = process.env.CORS_ORIGIN?.split(',').map(origin=> origin.trim()).filter(Boolean)
+
+  app.enableCors({
+    origin: corsOrigins
+  })
   await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap();
