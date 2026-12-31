@@ -15,16 +15,20 @@ export class ReservationsService {
         @InjectModel(Event.name)
         private readonly eventModel: Model<EventDocument>
     ) { }
-    async getAll(filter: FindReservationsDto) {
+    async getAll(user: any, filter: FindReservationsDto) {
         const filterQuery: any = {};
 
+        console.log(user)
+        if (user.role !== 'admin') {
+            filterQuery.user = user.id
+        }
         if (filter.status) {
             filterQuery.status = filter.status;
         }
         return this.reservationModel.find(filterQuery).populate('event', 'title description date location')
     }
 
-    async creat(data: CreateReservationDto) {
+    async create(user:any ,data: CreateReservationDto) {
         const eventId = data.event
         const event = await this.eventModel.findById(eventId)
 
@@ -47,6 +51,7 @@ export class ReservationsService {
         const totalPrice = data.quantity * eventCategory.price
 
         const reservation = await this.reservationModel.create({
+            user:user.id,
             event: event._id,
             category: data.category,
             quantity: data.quantity,
@@ -57,8 +62,11 @@ export class ReservationsService {
 
         return { reservation, event }
     }
-    async getById(id: string) {
-        const reservation = await this.reservationModel.findById(id).populate('event', 'title description date location');
+    async getById(user: any, id: string) {
+        console.log(user.id)
+        const reservation = await this.reservationModel.findOne(
+            { _id: id, user: user.id }
+        ).populate('event', 'title description date location');
         if (!reservation) {
             throw new NotFoundException('Reservation not found !')
         }
@@ -71,8 +79,8 @@ export class ReservationsService {
         }
 
     }
-    async cancelReservation(id: string) {
-        const reservation = await this.reservationModel.findById(id)
+    async cancelReservation(user: any, id: string) {
+        const reservation = await this.reservationModel.findOne({ _id: id, user: user.id })
         if (!reservation) {
             throw new NotFoundException('Reservation not found !')
         }

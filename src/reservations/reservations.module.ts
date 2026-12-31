@@ -4,9 +4,10 @@ import { ReservationsService } from './reservations.service.js';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Reservation, ReservationSchema } from './schemas/reservation.schema.js';
 import { Event, EventSchema } from '../events/schemas/event.schema.js';
+import { AuthModule } from '../auth/auth.module.js';
 
 @Module({
-  imports:[
+  imports:[AuthModule, 
     MongooseModule.forFeature([
       {
         name: Reservation.name ,
