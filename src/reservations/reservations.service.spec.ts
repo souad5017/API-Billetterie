@@ -55,7 +55,7 @@ describe('ReservationsService', () => {
       category: 'VIP',
     });
 
-    const result = await service.creat({
+    const result = await service.create({
       event: '123',
       category: 'VIP',
       quantity: 2,
@@ -80,7 +80,7 @@ describe('ReservationsService', () => {
       quantity: 2,
     });
 
-    await service.creat({
+    await service.create({
       event: '123',
       category: 'VIP',
       quantity: 2,
@@ -102,7 +102,7 @@ describe('ReservationsService', () => {
     mockEventModel.findById.mockResolvedValue(event);
 
     await expect(
-      service.creat({
+      service.create({
         event: '123',
         category: 'VIP',
         quantity: 5,
